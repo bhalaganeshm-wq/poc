@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, downloadFile } from "../api";
 import { useAuth } from "../auth";
+import SendBill from "../components/SendBill";
 import { Alert, Field, Modal, StatusBadge } from "../components/ui";
 import { PAYMENT_MODES } from "../constants";
 import { date, money, qty, today } from "../format";
@@ -52,6 +53,7 @@ export default function InvoiceView() {
         </div>
       </div>
       <Alert>{actionError}</Alert>
+      {inv.status !== "cancelled" && <SendBill key={`${inv.id}-${inv.amount_paid}`} invoice={inv} company={company} />}
 
       <article className="card invoice-doc">
         {inv.status === "cancelled" && <div className="watermark">CANCELLED</div>}

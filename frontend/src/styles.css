@@ -224,3 +224,10 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .next-no { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; color: var(--muted); }
 .next-no strong { color: var(--text); }
 .text-ok { color: var(--success); }
+
+/* ---------- send bill ---------- */
+.send-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }
+.send-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0 .4rem; }
+.btn-whatsapp { background: #25d366; color: #073b1c; }
+.btn-whatsapp:hover { background: #1ebe5a; }
+@media (max-width: 760px) { .send-grid { grid-template-columns: 1fr; } }
