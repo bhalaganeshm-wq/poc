@@ -231,3 +231,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .btn-whatsapp { background: #25d366; color: #073b1c; }
 .btn-whatsapp:hover { background: #1ebe5a; }
 @media (max-width: 760px) { .send-grid { grid-template-columns: 1fr; } }
+
+.steps { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
+.steps li { margin: .15rem 0; }
+.test-sms { margin-top: .8rem; max-width: 460px; }

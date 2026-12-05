@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { api } from "../api";
+import { useLoader } from "../hooks";
 import { billMessage, canShareFiles, normalizePhone, sharePdf, smsUrl, whatsappUrl } from "../share";
 import { Alert } from "./ui";
 
@@ -7,8 +9,25 @@ export default function SendBill({ invoice, company }) {
   const [phone, setPhone] = useState(invoice.customer.phone || "");
   const [text, setText] = useState(() => billMessage(invoice, company));
   const [error, setError] = useState("");
+  const [sent, setSent] = useState("");
+  const [sending, setSending] = useState(false);
+  const { data: sms } = useLoader(() => api.get("/sms/status"), []);
   const valid = Boolean(normalizePhone(phone));
   const filename = `${invoice.invoice_no.replaceAll("/", "-")}.pdf`;
+
+  async function sendSms() {
+    setError("");
+    setSent("");
+    setSending(true);
+    try {
+      const r = await api.post(`/sms/invoice/${invoice.id}`, { phone, message: text });
+      setSent(`SMS sent to ${r.to} through your phone.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSending(false);
+    }
+  }
 
   async function share() {
     setError("");
@@ -23,6 +42,7 @@ export default function SendBill({ invoice, company }) {
     <section className="card no-print send-bill">
       <h2>Send to customer</h2>
       <Alert>{error}</Alert>
+      <Alert kind="success">{sent}</Alert>
       <div className="send-grid">
         <label className="field">
           <span className="field-label">Mobile number</span>
@@ -38,12 +58,20 @@ export default function SendBill({ invoice, company }) {
       </div>
       <div className="send-actions">
         <a className="btn btn-whatsapp" href={whatsappUrl(phone, text)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <a className="btn btn-ghost" href={smsUrl(phone, text)}>SMS</a>
+        {sms?.enabled && (
+          <button type="button" className="btn btn-primary" onClick={sendSms} disabled={!valid || sending}>
+            {sending ? "Sending…" : "Send SMS now"}
+          </button>
+        )}
+        <a className="btn btn-ghost" href={smsUrl(phone, text)}>{sms?.enabled ? "Open in SMS app" : "SMS"}</a>
         {canShareFiles() && <button type="button" className="btn btn-ghost" onClick={share}>Share PDF…</button>}
       </div>
       <p className="muted small">
-        Messages go from your own WhatsApp or phone, so there's no cost and no sign-up. SMS opens your messaging app,
-        which works best on a phone. Share PDF attaches the bill on phones that support it.
+        Messages go from your own WhatsApp or phone, so there's no gateway cost.
+        {sms?.enabled
+          ? " Send SMS now sends straight away through your connected Android phone."
+          : " SMS opens your messaging app. An admin can connect a phone in Settings → SMS gateway to send directly."}
+        {" "}Share PDF attaches the bill on phones that support it.
       </p>
     </section>
   );

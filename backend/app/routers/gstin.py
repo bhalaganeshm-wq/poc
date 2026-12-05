@@ -3,10 +3,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..app_settings import delete_setting, get_setting, secret_hint, set_setting
 from ..config import get_settings
 from ..database import get_db
 from ..gstin import LookupError_, gstin_lookup, is_valid
-from ..models import AppSetting, Customer
+from ..models import Customer
 from ..schemas import CustomerOut
 from ..security import get_current_user, require_admin
 
@@ -18,16 +19,16 @@ KEY_NAME = "gstin_api_key"
 
 def lookup_key(db: Session) -> tuple[str, str | None]:
     """The key saved in Settings wins; otherwise the GSTIN_API_KEY environment variable."""
-    saved = db.get(AppSetting, KEY_NAME)
-    if saved and saved.value:
-        return saved.value, "settings"
+    saved = get_setting(db, KEY_NAME)
+    if saved:
+        return saved, "settings"
     env = get_settings().gstin_api_key
     return (env, "environment") if env else ("", None)
 
 
 def _key_status(db: Session) -> dict:
     key, source = lookup_key(db)
-    return {"configured": bool(key), "source": source, "hint": f"••••{key[-4:]}" if len(key) >= 8 else ("••••" if key else None)}
+    return {"configured": bool(key), "source": source, "hint": secret_hint(key)}
 
 
 class KeyIn(BaseModel):
@@ -42,21 +43,15 @@ def key_status(db: Session = Depends(get_db)):
 
 @key_router.put("")
 def save_key(body: KeyIn, db: Session = Depends(get_db)):
-    row = db.get(AppSetting, KEY_NAME)
-    if row is None:
-        db.add(AppSetting(key=KEY_NAME, value=body.api_key))
-    else:
-        row.value = body.api_key
+    set_setting(db, KEY_NAME, body.api_key)
     db.commit()
     return _key_status(db)
 
 
 @key_router.delete("")
 def remove_key(db: Session = Depends(get_db)):
-    row = db.get(AppSetting, KEY_NAME)
-    if row is not None:
-        db.delete(row)
-        db.commit()
+    delete_setting(db, KEY_NAME)
+    db.commit()
     return _key_status(db)
 
 

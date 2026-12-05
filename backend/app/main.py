@@ -12,7 +12,7 @@ from sqlalchemy import select
 from .config import get_settings
 from .database import Base, SessionLocal, engine
 from .models import Company, User
-from .routers import auth, company, customers, dashboard, gstin, invoices, numbering, products, users
+from .routers import auth, company, customers, dashboard, gstin, invoices, numbering, products, sms, users
 from .security import hash_password
 
 logging.basicConfig(level=logging.INFO)
@@ -100,6 +100,8 @@ def health():
 for r in (auth, users, company, customers, products, invoices, dashboard, numbering, gstin):
     app.include_router(r.router)
 app.include_router(gstin.key_router)
+app.include_router(sms.settings_router)
+app.include_router(sms.router)
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
