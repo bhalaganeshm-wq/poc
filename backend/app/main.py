@@ -99,6 +99,7 @@ def health():
 
 for r in (auth, users, company, customers, products, invoices, dashboard, numbering, gstin):
     app.include_router(r.router)
+app.include_router(gstin.key_router)
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)

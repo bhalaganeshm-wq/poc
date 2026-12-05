@@ -114,3 +114,35 @@ def test_company_with_old_invalid_gstin_still_loads(admin):
         db.commit()
     r = admin.get("/api/company")
     assert r.status_code == 200 and r.json()["gstin"] == "33ABCDE1234F1Z5"
+
+
+def test_admin_saves_lookup_key_in_settings(admin, monkeypatch):
+    calls = []
+
+    class FakeResponse:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, n): return json.dumps({"flag": True, "data": {"tradeNam": "Y SILKS"}}).encode()
+
+    monkeypatch.setattr(gstin_mod.urllib.request, "urlopen", lambda req, timeout: calls.append(req.full_url) or FakeResponse())
+    assert admin.get("/api/settings/gstin-key").json()["configured"] is False
+
+    r = admin.put("/api/settings/gstin-key", json={"api_key": "abcd1234wxyz"})
+    assert r.status_code == 200
+    assert r.json() == {"configured": True, "source": "settings", "hint": "••••wxyz"}
+    assert "abcd1234wxyz" not in admin.get("/api/settings/gstin-key").text  # never sent back
+
+    d = admin.get("/api/gstin/29AAGCB7383J1Z4", params={"fetch": "true"}).json()
+    assert d["details"]["trade_name"] == "Y SILKS"
+    assert calls == ["https://sheet.gstincheck.co.in/check/abcd1234wxyz/29AAGCB7383J1Z4"]
+
+    assert admin.put("/api/settings/gstin-key", json={"api_key": "bad/key"}).status_code == 422
+    assert admin.delete("/api/settings/gstin-key").json()["configured"] is False
+
+
+def test_staff_cannot_see_or_set_lookup_key(admin):
+    admin.post("/api/users", json={"username": "staffkey", "password": "staff-pass-1"}).raise_for_status()
+    admin.post("/api/auth/logout")
+    admin.post("/api/auth/login", json={"username": "staffkey", "password": "staff-pass-1"}).raise_for_status()
+    assert admin.get("/api/settings/gstin-key").status_code == 403
+    assert admin.put("/api/settings/gstin-key", json={"api_key": "abcd1234"}).status_code == 403

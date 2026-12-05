@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import GstinKeySettings from "../components/GstinKeySettings";
 import InvoiceNumbering from "../components/InvoiceNumbering";
 import { Alert, Field, PageHead } from "../components/ui";
 import { GSTIN_PATTERN, STATES, stateName } from "../constants";
 import { useLoader } from "../hooks";
 
 export default function Settings() {
+  const { isAdmin } = useAuth();
   return (
     <>
       <PageHead title="Settings" />
       <CompanySettings />
       <InvoiceNumbering />
+      {isAdmin && <GstinKeySettings />}
       <ChangePassword />
     </>
   );

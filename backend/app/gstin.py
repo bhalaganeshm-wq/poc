@@ -4,6 +4,7 @@ import logging
 import re
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
@@ -80,11 +81,7 @@ class GstinLookup:
         self._max = max_cache
         self._lock = threading.Lock()
 
-    @property
-    def configured(self) -> bool:
-        return bool(get_settings().gstin_api_key)
-
-    def fetch(self, gstin: str) -> dict:
+    def fetch(self, gstin: str, api_key: str) -> dict:
         if not is_valid(gstin):  # also guarantees the value is safe to put in the URL
             raise LookupError_("Invalid GSTIN")
         with self._lock:
@@ -93,7 +90,7 @@ class GstinLookup:
                 return self._cache[gstin]
 
         settings = get_settings()
-        url = settings.gstin_api_url.format(key=settings.gstin_api_key, gstin=gstin)
+        url = settings.gstin_api_url.format(key=urllib.parse.quote(api_key, safe=""), gstin=gstin)
         req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "textiles-billing"})
         try:
             with urllib.request.urlopen(req, timeout=10) as res:  # noqa: S310 - URL is admin-configured https

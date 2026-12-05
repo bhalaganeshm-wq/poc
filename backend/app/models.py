@@ -90,6 +90,15 @@ class Product(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class AppSetting(Base):
+    """Small key/value store for settings an admin changes in the app (e.g. the GSTIN lookup key)."""
+
+    __tablename__ = "app_settings"
+
+    key: Mapped[str] = mapped_column(String(50), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)
+
+
 class InvoiceSeries(Base):
     """Admin-chosen next bill number for a financial year. Without a row, numbering starts at 1."""
 

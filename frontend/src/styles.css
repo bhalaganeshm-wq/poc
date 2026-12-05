@@ -223,3 +223,4 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .seq-edit input { width: 110px; padding: .3rem .45rem; }
 .next-no { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; color: var(--muted); }
 .next-no strong { color: var(--text); }
+.text-ok { color: var(--success); }
