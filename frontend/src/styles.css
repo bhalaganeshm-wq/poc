@@ -235,3 +235,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .steps { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
 .steps li { margin: .15rem 0; }
 .test-sms { margin-top: .8rem; max-width: 460px; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; margin: .3rem 0 1rem; flex-wrap: wrap; }
+.segmented label { padding: .4rem .85rem; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--muted); }
+.segmented label.active { background: var(--primary); color: #fff; }
+.segmented label { position: relative; }
+.segmented input { position: absolute; inset: 0; width: 0; height: 0; opacity: 0; pointer-events: none; }
