@@ -21,6 +21,9 @@ services:
       SECRET_KEY: local-dev-secret-key-not-for-production-use-0123456789
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: admin12345
+      # Optional: free trial key from https://gstincheck.co.in to fetch name/address from a GSTIN.
+      # Put GSTIN_API_KEY=... in a .env file next to this one (never commit it).
+      GSTIN_API_KEY: ${GSTIN_API_KEY:-}
     depends_on:
       db: { condition: service_healthy }
 volumes:

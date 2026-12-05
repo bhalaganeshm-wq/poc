@@ -3,9 +3,10 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator
 
 from .billing import GST_RATES
+from .gstin import is_valid as gstin_checksum_ok
 
 # Decimals go over the wire as JSON numbers so the frontend can do arithmetic directly.
 Num = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
@@ -26,7 +27,17 @@ def _blank_to_none(v: object) -> object:
     return v
 
 
-Gstin = Annotated[Annotated[str, StringConstraints(pattern=GSTIN_PATTERN)] | None, BeforeValidator(_blank_to_none)]
+def _check_gstin(v: str | None) -> str | None:
+    if v is not None and not gstin_checksum_ok(v):
+        raise ValueError("GSTIN check digit is wrong - please re-check the number")
+    return v
+
+
+Gstin = Annotated[
+    Annotated[str, StringConstraints(pattern=GSTIN_PATTERN)] | None,
+    BeforeValidator(_blank_to_none),
+    AfterValidator(_check_gstin),
+]
 OptStateCode = Annotated[
     Annotated[str, StringConstraints(pattern=STATE_CODE_PATTERN)] | None, BeforeValidator(_blank_to_none)
 ]
@@ -84,8 +95,23 @@ class CompanyIn(BaseModel):
     allow_negative_stock: bool = False
 
 
-class CompanyOut(CompanyIn, ORM):
+class CompanyOut(ORM):
+    """Plain output: stored values are shown as they are, even if saved before a rule existed."""
+
     id: int
+    name: str
+    address: str
+    gstin: str | None
+    state: str
+    state_code: str
+    phone: str
+    email: str
+    bank_name: str
+    bank_account: str
+    bank_ifsc: str
+    invoice_prefix: str
+    terms: str
+    allow_negative_stock: bool
 
 
 # ---------- customers ----------
@@ -226,6 +252,18 @@ class InvoiceOut(ORM):
     items: list[InvoiceItemOut]
     payments: list[PaymentOut]
     amount_in_words: str = ""
+
+
+class NumberingUpdate(BaseModel):
+    financial_year: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}$")
+    next_seq: int = Field(ge=1, le=999_999)
+
+    @field_validator("financial_year")
+    @classmethod
+    def _consistent(cls, v: str) -> str:
+        if (int(v[:4]) + 1) % 100 != int(v[5:]):
+            raise ValueError("Financial year must look like 2026-27")
+        return v
 
 
 T = TypeVar("T")

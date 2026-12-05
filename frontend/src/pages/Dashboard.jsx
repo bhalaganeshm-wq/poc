@@ -41,10 +41,10 @@ export default function Dashboard() {
       {data && (
         <>
           <div className="stats">
-            <Stat label="Today's sales" value={money(data.today_sales)} />
+            <Stat label="Today's sales" value={money(data.today_sales)} note={`Next bill: ${data.next_invoice_no}`} />
             <Stat label="This month" value={money(data.month_sales)} note={`${data.month_invoices} bills`} />
+            <Stat label={`FY ${data.financial_year}`} value={money(data.fy_sales)} note="this financial year" />
             <Stat label="Outstanding" value={money(data.outstanding)} note="unpaid + partial" />
-            <Stat label="Customers / Products" value={`${data.customer_count} / ${data.product_count}`} />
           </div>
           <div className="grid-2">
             <section className="card">

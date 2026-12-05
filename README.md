@@ -6,7 +6,8 @@ GST billing software for textile shops. The backend is **Python (FastAPI)**, the
 
 - **GST tax invoices.** The app works out CGST + SGST or IGST from the shop's state and the buyer's state. It also handles per-line discounts, rounds the total to the nearest rupee, prints the amount in words (Indian numbering) and numbers bills by financial year (`SLT/2026-27/0001`).
 - **Products and stock.** Each product has an HSN code, a unit (metre, piece, kg, set, roll, yard) and a GST rate (0/5/12/18/28%). Billing reduces stock and cancelling a bill puts it back. Low stock raises an alert.
-- **Customers.** Each customer has a GSTIN, which the app validates and uses to fill in the state, plus phone and address. Unregistered buyers are supported.
+- **Customers.** Typing a GSTIN checks its check digit, fills in the state and PAN, and warns if that buyer is already saved. **Fetch details** fills in the registered name and address from GST records. This needs a lookup key: there is a free trial of 20 lookups at [gstincheck.co.in](https://gstincheck.co.in), and after that it is about ₹0.60–0.80 per lookup. Set the key as `GSTIN_API_KEY`. Unregistered buyers are supported.
+- **Bill numbering by financial year.** Numbers look like `SLT/2026-27/0001` and restart at 0001 on 1 April automatically. Under **Settings → Invoice numbering**, an admin can set the next number for this year or next year, for example to continue from older software. Numbers can only move forward, never back onto a number already used, as GST requires. Invoices can be filtered by financial year.
 - **Payments.** You can take part payments in cash, UPI, card, bank transfer or cheque. Each bill is marked Unpaid, Partial or Paid, and the app tracks what is still owed.
 - **Printing.** Bills print from the browser and download as PDFs.
 - **Dashboard.** It shows today's and this month's sales, money still owed, a 14-day sales chart, low-stock items and recent bills.
@@ -115,4 +116,6 @@ docker-compose.yml   local Postgres + app
 | `ADMIN_USERNAME` | no | Defaults to `admin` |
 | `APP_ENV` | no | `production` turns on Secure cookies and HSTS, turns off API docs, and requires a strong secret |
 | `ACCESS_TOKEN_MINUTES` | no | How long a session lasts. Default 480 (8 hours) |
+| `GSTIN_API_KEY` | no | Turns on **Fetch details** for GSTINs (gstincheck.co.in key) |
+| `GSTIN_API_URL` | no | Lookup URL template with `{key}` and `{gstin}`. Change it only to use another provider that returns GST-portal style JSON |
 | `CORS_ORIGINS` | no | Only needed if you host the frontend on a different domain |

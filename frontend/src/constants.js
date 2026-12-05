@@ -24,3 +24,16 @@ export const PAYMENT_MODES = [
 export const CATEGORIES = ["Saree", "Cotton fabric", "Silk", "Polyester", "Suiting", "Shirting", "Dhoti", "Readymade", "Other"];
 
 export const GSTIN_PATTERN = "[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]";
+
+// Same check-digit rule as backend/app/gstin.py, so typos are caught before saving.
+const GST_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export function isValidGstin(value) {
+  const g = (value || "").toUpperCase();
+  if (!new RegExp(`^${GSTIN_PATTERN}$`, "i").test(g)) return false;
+  let total = 0;
+  for (let i = 0; i < 14; i++) {
+    const p = GST_CHARS.indexOf(g[i]) * (i % 2 ? 2 : 1);
+    total += Math.floor(p / 36) + (p % 36);
+  }
+  return GST_CHARS[(36 - (total % 36)) % 36] === g[14];
+}

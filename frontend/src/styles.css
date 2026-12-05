@@ -213,3 +213,13 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .invoice-doc { padding: 0; }
   @page { size: A4; margin: 12mm; }
 }
+
+/* ---------- GSTIN + numbering ---------- */
+.gstin-note { font-size: .85rem; padding: .45rem .65rem; border-radius: 8px; margin-top: -.4rem; }
+.gstin-ok { background: #f0fdf4; color: var(--success); }
+.gstin-warn { background: #fffbeb; color: var(--warn); }
+.gstin-error { background: #fef2f2; color: var(--danger); }
+.tag { margin-left: .45rem; }
+.seq-edit input { width: 110px; padding: .3rem .45rem; }
+.next-no { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; color: var(--muted); }
+.next-no strong { color: var(--text); }

@@ -12,14 +12,16 @@ export default function Invoices() {
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [fy, setFy] = useState("");
+  const { data: numbering } = useLoader(() => api.get("/numbering"), []);
   const [offset, setOffset] = useState(0);
   const dq = useDebounced(q);
   const [params, setParams] = useSearchParams();
   const customerId = params.get("customer") || "";
 
   const { data, error, loading } = useLoader(
-    () => api.get("/invoices", { q: dq, status, customer_id: customerId, date_from: from, date_to: to, limit: LIMIT, offset }),
-    [dq, status, customerId, from, to, offset],
+    () => api.get("/invoices", { q: dq, status, customer_id: customerId, fy, date_from: from, date_to: to, limit: LIMIT, offset }),
+    [dq, status, customerId, fy, from, to, offset],
   );
 
   const resetting = (setter) => (e) => {
@@ -40,6 +42,12 @@ export default function Invoices() {
           <option value="partial">Partial</option>
           <option value="paid">Paid</option>
           <option value="cancelled">Cancelled</option>
+        </select>
+        <select value={fy} onChange={resetting(setFy)} aria-label="Financial year">
+          <option value="">All years</option>
+          {numbering?.years.filter((y) => y.bill_count > 0).map((y) => (
+            <option key={y.financial_year} value={y.financial_year}>FY {y.financial_year}</option>
+          ))}
         </select>
         <input type="date" value={from} onChange={resetting(setFrom)} aria-label="From date" />
         <input type="date" value={to} onChange={resetting(setTo)} aria-label="To date" />

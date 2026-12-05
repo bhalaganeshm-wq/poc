@@ -15,6 +15,9 @@ class Settings:
         self.admin_username = os.getenv("ADMIN_USERNAME", "admin")
         self.admin_password = os.getenv("ADMIN_PASSWORD", "")
         self.static_dir = os.getenv("STATIC_DIR", "")
+        # Optional GSTIN lookup (name + address). Free trial key: https://gstincheck.co.in
+        self.gstin_api_key = os.getenv("GSTIN_API_KEY", "")
+        self.gstin_api_url = os.getenv("GSTIN_API_URL", "https://sheet.gstincheck.co.in/check/{key}/{gstin}")
         self.cors_origins = [
             o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
         ]

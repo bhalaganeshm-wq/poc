@@ -1,6 +1,6 @@
 def _setup(admin, customer_state="33", stock=100):
     admin.put("/api/company", json={"name": "Sri Lakshmi Textiles", "state": "Tamil Nadu", "state_code": "33",
-                                    "gstin": "33ABCDE1234F1Z5", "invoice_prefix": "SLT"}).raise_for_status()
+                                    "gstin": "33ABCDE1234F1Z7", "invoice_prefix": "SLT"}).raise_for_status()
     c = admin.post("/api/customers", json={"name": "Test Buyer", "state_code": customer_state, "gstin": ""})
     assert c.status_code == 201, c.text
     p = admin.post("/api/products", json={"name": "Cotton Shirting", "hsn_code": "5208", "unit": "m",
@@ -120,5 +120,8 @@ def test_password_change_invalidates_old_session(admin):
     admin.cookies.set("tb_session", old_cookie, path="/api")
     assert admin.get("/api/auth/me").status_code == 401
     # restore for other tests
+    admin.cookies.clear()
     admin.post("/api/auth/login", json={"username": "admin", "password": "new-pass-456"}).raise_for_status()
-    admin.post("/api/auth/change-password", json={"current_password": "new-pass-456", "new_password": "admin-pass-123"})
+    admin.post(
+        "/api/auth/change-password", json={"current_password": "new-pass-456", "new_password": "admin-pass-123"}
+    ).raise_for_status()

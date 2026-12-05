@@ -90,6 +90,15 @@ class Product(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class InvoiceSeries(Base):
+    """Admin-chosen next bill number for a financial year. Without a row, numbering starts at 1."""
+
+    __tablename__ = "invoice_series"
+
+    financial_year: Mapped[str] = mapped_column(String(7), primary_key=True)
+    next_seq: Mapped[int] = mapped_column(Integer)
+
+
 class Invoice(Base):
     __tablename__ = "invoices"
     __table_args__ = (

@@ -5,9 +5,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
+from ..billing import financial_year
 from ..database import get_db
 from ..models import Customer, Invoice, Product
+from ..numbering import format_invoice_no, next_seq
 from ..security import get_current_user
+from .company import get_company
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"], dependencies=[Depends(get_current_user)])
 
@@ -24,6 +27,7 @@ def summary(db: Session = Depends(get_db)):
     today = date.today()
     month_start = today.replace(day=1)
     chart_start = today - timedelta(days=13)
+    fy = financial_year(today)
 
     outstanding = db.scalar(
         select(func.coalesce(func.sum(Invoice.grand_total - Invoice.amount_paid), 0)).where(
@@ -45,6 +49,9 @@ def summary(db: Session = Depends(get_db)):
     ).all()
 
     return {
+        "financial_year": fy,
+        "fy_sales": _sum(db, Invoice.financial_year == fy),
+        "next_invoice_no": format_invoice_no(get_company(db).invoice_prefix, fy, next_seq(db, fy)),
         "today_sales": _sum(db, Invoice.invoice_date == today),
         "month_sales": _sum(db, Invoice.invoice_date >= month_start),
         "month_invoices": db.scalar(select(func.count(Invoice.id)).where(ACTIVE, Invoice.invoice_date >= month_start)),

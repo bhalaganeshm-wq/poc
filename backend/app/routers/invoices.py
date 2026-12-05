@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from ..billing import amount_in_words, compute_line, compute_totals, financial_year, payment_status
 from ..database import get_db
 from ..models import Company, Customer, Invoice, InvoiceItem, Payment, Product, User
+from ..numbering import format_invoice_no, next_seq
 from ..pdf import render_invoice_pdf
 from ..querying import like_pattern
 from ..schemas import InvoiceCreate, InvoiceOut, InvoiceSummary, Page, PaymentIn
@@ -43,6 +44,7 @@ def list_invoices(
     q: str = Query(default="", max_length=100),
     status_filter: InvoiceStatus | None = Query(default=None, alias="status"),
     customer_id: int | None = None,
+    fy: str | None = Query(default=None, pattern=r"^[0-9]{4}-[0-9]{2}$"),
     date_from: date | None = None,
     date_to: date | None = None,
     limit: int = Query(default=50, ge=1, le=500),
@@ -59,6 +61,8 @@ def list_invoices(
         stmt = stmt.where(Invoice.status == status_filter)
     if customer_id:
         stmt = stmt.where(Invoice.customer_id == customer_id)
+    if fy:
+        stmt = stmt.where(Invoice.financial_year == fy)
     if date_from:
         stmt = stmt.where(Invoice.invoice_date >= date_from)
     if date_to:
@@ -150,11 +154,11 @@ def create_invoice(body: InvoiceCreate, user: User = Depends(get_current_user), 
 
     invoice_date = body.invoice_date or date.today()
     fy = financial_year(invoice_date)
-    next_seq = (db.scalar(select(func.max(Invoice.seq)).where(Invoice.financial_year == fy)) or 0) + 1
+    seq = next_seq(db, fy)
     invoice = Invoice(
-        invoice_no=f"{company.invoice_prefix}/{fy}/{next_seq:04d}",
+        invoice_no=format_invoice_no(company.invoice_prefix, fy, seq),
         financial_year=fy,
-        seq=next_seq,
+        seq=seq,
         invoice_date=invoice_date,
         customer_id=customer.id,
         is_interstate=interstate,

@@ -30,6 +30,7 @@ export default function InvoiceNew() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [addingCustomer, setAddingCustomer] = useState(false);
+  const { data: numbering } = useLoader(() => api.get("/numbering", { invoice_date: invoiceDate }), [invoiceDate]);
 
   const productsById = useMemo(() => new Map((refs?.products ?? []).map((p) => [p.id, p])), [refs]);
   const customer = refs?.customers.find((c) => c.id === customerId);
@@ -90,7 +91,9 @@ export default function InvoiceNew() {
 
   return (
     <>
-      <PageHead title="New Bill" />
+      <PageHead title="New Bill">
+        {numbering && <span className="next-no">Bill no. <strong className="mono">{numbering.selected.next_invoice_no}</strong></span>}
+      </PageHead>
       <Alert>{error}</Alert>
 
       <div className="card form-grid cols-3">
