@@ -1,0 +1,27 @@
+# Run the whole app locally with a real Postgres:  docker compose up --build
+# Then open http://localhost:8000  (user: admin / password: admin12345)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: textiles
+      POSTGRES_PASSWORD: textiles
+      POSTGRES_DB: textiles
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U textiles"]
+      interval: 3s
+      retries: 10
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://textiles:textiles@db:5432/textiles
+      SECRET_KEY: local-dev-secret-key-not-for-production-use-0123456789
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin12345
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:
